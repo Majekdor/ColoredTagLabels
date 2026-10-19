@@ -21,6 +21,10 @@ let package = Package(
         .target(
             name: "ColoredTagLabels"
         ),
+        .testTarget(
+            name: "ColoredTagLabelsTests",
+            dependencies: ["ColoredTagLabels"]
+        ),
 
     ]
 )

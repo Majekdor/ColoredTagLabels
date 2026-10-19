@@ -5,6 +5,7 @@
 //  Created by Kevin Barnes on 12/9/25.
 //
 
+#if canImport(UIKit)
 import SwiftUI
 
 public struct ColoredTagLabel: View {
@@ -102,6 +103,17 @@ public struct ColoredTagLabel: View {
         )
         
         ColoredTagLabel(
+            label: "Navy",
+            color: "#002868",
+            sfSymbol: "tree"
+        )
+        
+        ColoredTagLabel(
+            label: "Blue",
+            color: "#0000FF"
+        )
+        
+        ColoredTagLabel(
             label: "Light Mode",
             color: nil
         )
@@ -114,3 +126,4 @@ public struct ColoredTagLabel: View {
         .environment(\.colorScheme, .dark)
     }
 }
+#endif
