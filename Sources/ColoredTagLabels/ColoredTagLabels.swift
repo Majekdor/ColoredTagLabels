@@ -5,7 +5,6 @@
 //  Created by Kevin Barnes on 12/9/25.
 //
 
-#if canImport(UIKit)
 import SwiftUI
 
 public struct ColoredTagLabel: View {
@@ -33,7 +32,7 @@ public struct ColoredTagLabel: View {
     }
     
     public var body: some View {
-        if #available(iOS 26.0, *) {
+        if #available(iOS 26.0, macOS 26.0, *) {
             tagLabel
                 .glassEffect(.regular.tint(backgroundColor).interactive(), in: .capsule)
         } else {
@@ -80,7 +79,18 @@ public struct ColoredTagLabel: View {
             return Color(hex: color).opacity(0.15)
         }
         
-        return colorScheme == .dark ? Color(uiColor: .systemGray5).opacity(0.15) : .white.opacity(0.15)
+        return colorScheme == .dark ? Self.darkSurface.opacity(0.15) : .white.opacity(0.15)
+    }
+
+    /// The dark sheet a tag sits on: systemGray5 on iOS, and the same color on a Mac, which has no
+    /// systemGray5 (`Legibility.darkSurface`).
+    private static var darkSurface: Color {
+        #if canImport(UIKit)
+        Color(uiColor: .systemGray5)
+        #else
+        let surface = Legibility.darkSurface
+        return Color(red: surface.red, green: surface.green, blue: surface.blue)
+        #endif
     }
 }
 
@@ -126,4 +136,3 @@ public struct ColoredTagLabel: View {
         .environment(\.colorScheme, .dark)
     }
 }
-#endif

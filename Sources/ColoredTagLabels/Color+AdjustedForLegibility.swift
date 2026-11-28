@@ -33,4 +33,36 @@ extension Color {
         return Color(dynamic)
     }
 }
+#elseif canImport(AppKit)
+import AppKit
+import SwiftUI
+
+extension Color {
+
+    /// The same adjustment on a Mac: the color is resolved in the light or dark appearance it's drawn
+    /// in, then made legible on that appearance's tinted capsule.
+    public func adjustedForLegibility() -> Color {
+        let base = NSColor(self)
+
+        let dynamic = NSColor(name: nil) { appearance in
+            var resolved = base
+            appearance.performAsCurrentDrawingAppearance {
+                resolved = base.usingColorSpace(.sRGB) ?? base
+            }
+
+            var r: CGFloat = 0, g: CGFloat = 0, b: CGFloat = 0, a: CGFloat = 0
+            resolved.getRed(&r, green: &g, blue: &b, alpha: &a)
+
+            let clamp = { (c: CGFloat) in min(max(Double(c), 0), 1) }
+            let legible = Legibility.legible(
+                RGB(red: clamp(r), green: clamp(g), blue: clamp(b)),
+                isDark: appearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
+            )
+
+            return NSColor(srgbRed: legible.red, green: legible.green, blue: legible.blue, alpha: a)
+        }
+
+        return Color(nsColor: dynamic)
+    }
+}
 #endif
